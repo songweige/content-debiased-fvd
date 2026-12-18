@@ -1,4 +1,4 @@
-# Content-Debiased FVD for Evaluating Video Generation Models
+# (Forked) Content-Debiased FVD for Evaluating Video Generation Models
 
 ### [Project Page](https://content-debiased-fvd.github.io/) | [Documentation](https://content-debiased-fvd.github.io/documentation) | [Paper](https://arxiv.org/abs/2404.12391)
 
