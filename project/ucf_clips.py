@@ -5,11 +5,16 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import random
+import sys
 import tempfile
 import warnings
 
 import numpy as np
 from PIL import Image, ImageDraw
+
+if __package__ in (None, ''):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from project.storage import ROOT, provenance, repo_path
 
 DEFAULT_CLIPS = 2048
 DEFAULT_FRAMES = 16
@@ -137,18 +142,25 @@ def write_cache(dataset, data_folder, out, *, n_clips=DEFAULT_CLIPS,
     indices = select_indices(paths, dataset.clip_counts, n_clips, seed, excluded)
     shape = (n_clips, seq_len, resolution, resolution, 3)
     meta = dict(schema_version=SCHEMA_VERSION, model=None, resolution=resolution,
-                frames=seq_len, clips=n_clips, seed=seed, inputs=[str(Path(data_folder).resolve())],
-                data_folder=str(Path(data_folder).resolve()), shape=list(shape), dtype='uint8',
+                frames=seq_len, clips=n_clips, seed=seed, inputs=[repo_path(data_folder)],
+                dataset_root=repo_path(data_folder), shape=list(shape), dtype='uint8',
                 layout='BTHWC', sample_every_n_frames=1, video_indices=indices,
                 paths=[paths[i] for i in indices], clip_start_frames=[],
                 index_basis='VideoDataset._clips.video_paths',
                 start_frame_basis='zero-based decoded frame; step_between_clips=1, frame_rate=None',
                 sampling='numpy.default_rng, sorted relative paths, without replacement',
                 clip_rng='Python random.Random, seeded before sequential decoding',
-                exclude=None if exclude is None else str(Path(exclude).resolve()),
+                exclude=None if exclude is None else repo_path(exclude),
                 excluded_paths=sorted(excluded),
                 skipped_short_paths=[p for p, count in zip(paths, dataset.clip_counts) if count == 0],
-                artifacts={k: p.name for k, p in destinations.items()})
+                artifacts={k: repo_path(p) for k, p in destinations.items()})
+    if exclude is not None:
+        meta['inputs'].append(meta['exclude'])
+    meta.update(provenance(), config=dict(
+        data_folder=meta['dataset_root'], out=repo_path(out), seed=seed,
+        n_clips=n_clips, seq_len=seq_len, resolution=resolution,
+        exclude=meta['exclude'], preview_clips=preview_clips,
+        preview_frames=preview_frames, sample_every_n_frames=1))
     destinations['npy'].parent.mkdir(parents=True, exist_ok=True)
     previous_random_state = random.getstate()
     published = []
@@ -194,7 +206,7 @@ def main():
     parser.add_argument('--seq_len', type=int, default=DEFAULT_FRAMES)
     parser.add_argument('--resolution', type=int, default=DEFAULT_RESOLUTION)
     parser.add_argument('--seed', type=int, default=DEFAULT_SEED)
-    parser.add_argument('--out', type=Path)
+    parser.add_argument('--out', type=Path, help='File basename, optionally ending in .npy')
     parser.add_argument('--exclude', type=Path)
     parser.add_argument('--preview_clips', type=int, default=DEFAULT_PREVIEW_CLIPS)
     parser.add_argument('--preview_frames', type=int, default=DEFAULT_PREVIEW_FRAMES)
@@ -203,7 +215,7 @@ def main():
         parser.error('Counts must be positive and seed nonnegative')
     if not args.data_folder.is_dir():
         parser.error(f'Dataset folder does not exist: {args.data_folder}')
-    out = args.out or Path(f'outputs/clips/ucf_clean_seed{args.seed}')
+    out = args.out or ROOT / f'result/ucf101_clean/data/clips_seed{args.seed}'
     if any(path.exists() for path in output_paths(out).values()):
         parser.error(f'Output already exists for {out}; choose another --out')
     print('Loading VideoDataset metadata...', flush=True)

@@ -178,3 +178,6 @@ example_videos/
 *.rar
 *.npy
 *.pkl
+
+*.npz
+!result/**/*.gif

@@ -10,7 +10,7 @@ python -m project.ucf_clips --seed 0
 ```
 
 Defaults: `--data_folder data_download/UCF-101 --n_clips 2048 --seq_len 16
---resolution 128`. Default output is `outputs/clips/ucf_clean_seed{seed}`.
+--resolution 128`. Default output is `result/ucf101_clean/data/clips_seed{seed}`.
 The command writes:
 
 - `.npy`: uint8 `(2048,16,128,128,3)` via `np.lib.format.open_memmap`;
@@ -30,9 +30,9 @@ remove temporary and newly published files.
 For Check A-2, create two disjoint sets:
 
 ```bash
-python -m project.ucf_clips --seed 0 --out outputs/clips/ucf_A_seed0
-python -m project.ucf_clips --seed 1 --exclude outputs/clips/ucf_A_seed0.json \
-  --out outputs/clips/ucf_B_seed1
+python -m project.ucf_clips --seed 0 --out result/ucf101_clean/data/clips_seed0
+python -m project.ucf_clips --seed 1 --exclude result/ucf101_clean/data/clips_seed0.json \
+  --out result/ucf101_clean/data/clips_seed1
 ```
 
 Exclusion uses dataset-relative paths, not indices, so it survives changed
@@ -63,13 +63,13 @@ python scripts/test_ucf_clips.py --seed 0
 
 # Actual VideoDataset/PyAV smoke test: at least 8 valid input videos.
 python scripts/test_ucf_clips.py --seed 0 --data_folder example_videos \
-  --out outputs/test_ucf_clips_real
+  --out result/test_ucf_clips
 ```
 
 The real test writes three small caches: A and its same-seed repeat (4 clips
 each), plus B excluding A (4 clips). Use a new `--out` directory for repeat test
 runs, since existing clip artifacts are protected. Test outcomes are saved to
-`results.json`. A synthetic-only pass is explicitly marked `real_decoding: not run`.
+`stats/results.json`. A synthetic-only pass is explicitly marked `real_decoding: not run`.
 
 Pass criteria:
 

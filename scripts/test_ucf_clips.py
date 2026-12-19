@@ -12,6 +12,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from project.storage import provenance, repo_path
 from project.ucf_clips import (DEFAULT_SEED, make_dataset, output_paths,
                                read_exclusions, select_indices, write_cache)
 
@@ -62,7 +63,10 @@ def checks(seed):
             image.verify()
         loaded = json.loads((root / 'a.json').read_text())
         assert loaded == a
+        assert {'command', 'config', 'seed', 'git_commit', 'inputs'} <= loaded.keys()
+        assert loaded['artifacts']['npy'] == repo_path(root / 'a.npy')
         b = write_cache(dataset, root, root / 'b', exclude=root / 'a.json', **options)
+        assert b['exclude'] == repo_path(root / 'a.json')
         assert not set(a['paths']) & set(b['paths'])
         expect_error(FileExistsError, write_cache, dataset, root, root / 'a', **options)
         expect_error(ValueError, select_indices, a['paths'], [1] * 4, 5, seed)
@@ -110,25 +114,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, default=DEFAULT_SEED)
     parser.add_argument('--data_folder', type=Path, help='Optional real decoding test; at least 8 valid videos')
-    parser.add_argument('--out', type=Path, default=ROOT / 'outputs/test_ucf_clips')
+    parser.add_argument('--out', type=Path, default=ROOT / 'result/test_ucf_clips',
+                        help='Experiment directory containing the output subfolders')
     args = parser.parse_args()
-    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / 'stats').mkdir(parents=True, exist_ok=True)
     report = dict(model=None, resolution=32, frames=4, clips=4, seed=args.seed,
                   inputs=['synthetic decoder'], real_decoding='not run')
+    config = {key: repo_path(value) if isinstance(value, Path) else value
+              for key, value in vars(args).items()}
+    report.update(provenance(), config=config)
     try:
         report['checks'] = checks(args.seed)
         if args.data_folder:
-            report['real_decoding'] = real_checks(args.data_folder, args.out, args.seed)
+            report['real_decoding'] = real_checks(args.data_folder, args.out / 'data', args.seed)
             report['real_settings'] = dict(resolution=128, frames=16, clips=4,
-                                           inputs=[str(args.data_folder.resolve())])
+                                           inputs=[repo_path(args.data_folder)])
         report['status'] = 'passed'
         print('PASS:', ', '.join(report['checks']))
         print('Real decoding:', report['real_decoding'])
     except Exception as error:
-        report.update(status='failed', error=f'{type(error).__name__}: {error}')
+        report.update(status='failed', error=type(error).__name__)
         raise
     finally:
-        (args.out / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+        (args.out / 'stats/results.json').write_text(json.dumps(report, indent=2) + '\n')
 
 
 if __name__ == '__main__':
