@@ -68,3 +68,5 @@ part as in upstream Eq. (1), without regularization or clipping negative
 roundoff. A maximum absolute imaginary component above 1e-3 warns. N < D also
 warns, as expected for the 64- and 16-clip tests. The `cdfvd` evaluator itself is
 used only for the fresh T3 reference comparison.
+
+For distinct UCF-101 clip sampling (default seed **0**), see [ucf_clips.md](ucf_clips.md).
