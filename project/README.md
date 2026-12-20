@@ -24,9 +24,9 @@ curl --fail --location \
 ```
 
 Use `--stats PATH`, `--examples DIR`, and `--out DIR` to override locations.
-Only load trusted statistics pickles. Default outputs are excluded from Git:
-`outputs/test_features/{random_a,random_b,example16}.npy`, matching JSON
-sidecars, and `results.json`. Each feature sidecar records model, input
+Only load trusted statistics pickles. See [storage rules](STORAGE.md). Default outputs are
+`result/test_features/latent/{random_a,random_b,example16}.npy`, matching JSON
+sidecars, and `stats/results.json`. Each feature sidecar records model, input
 resolution, frames, clip count, seed and inputs. `results.json` records metrics,
 thresholds, pass/fail and run settings. A failed assertion/threshold or missing
 input returns a nonzero exit status. CPU-only success does **not** imply T1--T4

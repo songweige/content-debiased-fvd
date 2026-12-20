@@ -12,6 +12,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from project.storage import provenance, repo_path
 from project.features import (fvd, fvd_vs_stats, frechet_distance, load_features,
                               load_i3d, extract_i3d, mean_cov, save_features)
 
@@ -58,7 +59,8 @@ def cpu_checks(seed):
         else:
             raise AssertionError('invalid features accepted')
     meta = dict(model='synthetic', resolution=None, frames=None, clips=len(a),
-                seed=seed, inputs=['numpy.default_rng.normal'])
+                seed=seed, inputs=[], config=dict(generator='numpy.default_rng.normal',
+                                                    shape=list(a.shape)), **provenance())
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / 'features'
         save_features(path, a, meta)
@@ -112,13 +114,17 @@ def gpu_checks(args, report):
     fb = extract_i3d(b, model, args.batch_size)
     feature_meta = dict(model='i3d_logits_400', resolution=RESOLUTION, frames=FRAMES,
                         clips=RANDOM_CLIPS, seed=args.seed)
+    feature_meta.update(command=report['command'], git_commit=report['git_commit'],
+                        config=dict(report['config'], frames=FRAMES, resolution=RESOLUTION,
+                                    random_clips=RANDOM_CLIPS, example_clips=EXAMPLE_CLIPS,
+                                    loader_batch_size=EXAMPLE_CLIPS, shuffle=True))
     for name, features in [('random_a', fa), ('random_b', fb)]:
-        save_features(args.out / name, features,
-                      dict(feature_meta, inputs=[name], rng='numpy.default_rng',
+        save_features(args.out / 'latent' / name, features,
+                      dict(feature_meta, inputs=[], sample_set=name, rng='numpy.default_rng',
                            batch_size=args.batch_size))
     # Exercise the persisted features used by downstream experiments.
-    fa, _ = load_features(args.out / 'random_a')
-    fb, _ = load_features(args.out / 'random_b')
+    fa, _ = load_features(args.out / 'latent/random_a')
+    fb, _ = load_features(args.out / 'latent/random_b')
     aa = fvd(fa, fa)
     ab, ba = fvd(fa, fb), fvd(fb, fa)
     record(report, 'T1', aa, abs(aa), 1e-3)
@@ -155,16 +161,20 @@ def gpu_checks(args, report):
         example_features.append(extract_i3d(videos, model, args.batch_size))
     example_features = np.concatenate(example_features)
     assert len(example_features) == EXAMPLE_CLIPS
-    paths = list(dataset._clips.video_paths)
+    paths = [Path(path).resolve().relative_to(args.examples.resolve()).as_posix()
+             for path in dataset._clips.video_paths]
     report['inputs']['example_paths'] = paths
-    save_features(args.out / 'example16', example_features,
-                  dict(feature_meta, clips=EXAMPLE_CLIPS, inputs=paths,
+    save_features(args.out / 'latent/example16', example_features,
+                  dict(feature_meta, clips=EXAMPLE_CLIPS, inputs=[repo_path(args.examples)],
+                       dataset_root=repo_path(args.examples), dataset_paths=paths,
                        workers=args.workers, shuffle=True, loader_batch_size=EXAMPLE_CLIPS,
-                       batch_size=args.batch_size, stats=str(args.stats)))
+                       batch_size=args.batch_size, stats=repo_path(args.stats)))
     value = fvd_vs_stats(example_features, args.stats)
     record(report, 'T4', value, relative_diff(value, REFERENCE_FVD), 1e-3)
     report['tests']['T4']['reference'] = REFERENCE_FVD
-    report['versions'] = dict(numpy=np.__version__, torch=torch.__version__)
+    report['inputs']['latents'] = {
+        name: repo_path(args.out / 'latent' / (name + '.npy'))
+        for name in ('random_a', 'random_b', 'example16')}
 
 
 def main():
@@ -177,19 +187,23 @@ def main():
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--examples', type=Path, default=ROOT / 'example_videos')
     parser.add_argument('--stats', type=Path, default=ROOT / 'cdfvd/fvd_stats_cache' / REFERENCE_STATS)
-    parser.add_argument('--out', type=Path, default=ROOT / 'outputs/test_features')
+    parser.add_argument('--out', type=Path, default=ROOT / 'result/test_features',
+                        help='Experiment directory containing the output subfolders')
     args = parser.parse_args()
     if args.batch_size <= 0 or args.workers < 0:
         parser.error('batch-size must be positive and workers nonnegative')
-    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / 'stats').mkdir(parents=True, exist_ok=True)
     report = dict(model='synthetic' if args.cpu_only else 'i3d_logits_400',
                   resolution=None if args.cpu_only else RESOLUTION,
                   frames=None if args.cpu_only else FRAMES,
                   clips={'random': RANDOM_CLIPS, 'examples': EXAMPLE_CLIPS}, seed=args.seed,
-                  inputs={'examples': str(args.examples), 'stats': str(args.stats)},
+                  inputs={'examples': repo_path(args.examples), 'stats': repo_path(args.stats)},
                   mode='cpu-only' if args.cpu_only else 'T1-T4', tests={},
                   batch_size=args.batch_size, workers=args.workers, device=args.device)
     status = 1
+    config = {key: repo_path(value) if isinstance(value, Path) else value
+              for key, value in vars(args).items()}
+    report.update(provenance(), config=config)
     try:
         report['cpu_checks'] = cpu_checks(args.seed)
         if not args.cpu_only:
@@ -198,10 +212,10 @@ def main():
         report['status'] = 'passed' if status == 0 else 'failed'
     except Exception as error:
         report['status'] = 'error'
-        report['error'] = f'{type(error).__name__}: {error}'
+        report['error'] = type(error).__name__
         raise
     finally:
-        path = args.out / 'results.json'
+        path = args.out / 'stats/results.json'
         path.write_text(json.dumps(report, indent=2, allow_nan=False) + '\n', encoding='utf-8')
         print(f'Report: {path}', flush=True)
     return status
