@@ -13,7 +13,7 @@ from project.features import I3D_DIM, fvd, fvd_vs_stats, load_features
 from project.storage import ROOT, provenance, repo_path
 
 CLEAN = ROOT / 'result/ucf101_clean/latent'
-BLUR = ROOT / 'result/exp1_content_bias/latent'
+BLUR = ROOT / 'result/reproduction/latent'
 PUBLIC = ROOT / 'cdfvd/fvd_stats_cache/i3d_ucf101_2048_res128_len16_skip1_seed0.pkl'
 FIELDS = 'condition seed metric value reference_input evaluated_input input_type'.split()
 EXPECTED = 2048
