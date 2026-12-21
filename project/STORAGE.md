@@ -27,3 +27,7 @@ in the config. PIS-state uses `state` and rendering state paths.
 
 Commit README files, JSON, CSV, PNG and preview GIFs. Keep NPY, NPZ,
 pickle files, downloaded data and logs on the server.
+
+Store paired UCF motion blur arrays and manifests under
+`result/reproduction/data/`, previews under `data/preview/` within that
+experiment, and I3D features under `result/reproduction/latent/`.

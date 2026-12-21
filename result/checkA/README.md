@@ -12,10 +12,10 @@ python scripts/run_checkA.py
   Compare both scores to A-2 to assess consistency with the published pipeline.
 - A-2 compares disjoint clean seeds 0 and 1 to estimate sampling noise.
 - A-3 compares clean seed 0 with S and ST severity 5 from
-  `result/exp1_content_bias/latent/` to check sensitivity to strong blur.
+  `result/reproduction/latent/` to check sensitivity to strong blur.
 
 Use 2,048 clips per set. Verify disjointness at sampling time. Ratios are
 descriptive. A single baseline does not establish statistical significance.
-Missing blur arrays are skipped individually. Rerun after Exp 1 to replace
+Missing blur arrays are skipped individually. Rerun after the reproduction experiment to replace
 `stats/checkA.csv` and `stats/checkA.json` with all available comparisons.
 Use `--help` for path overrides. Each latent requires its matching JSON.
