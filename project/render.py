@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 2496)
-Total output lines: 217
-
 """Render paired projectile motion, with separate preview and inference commands."""
 
 import argparse
@@ -103,7 +100,43 @@ def preview(folder, states, bg, ball):
         clips = {k: render_clip(state, k, bg, ball) for k in [*ALPHAS, 'blur']}
         canvas = Image.new('RGB', (90+4*SIZE, 24+6*SIZE), 'white')
         draw = ImageDraw.Draw(canvas)
-        fig, ax = plt.subplots(figsize=(5,…496 tokens truncated…states, batch, device)
+        fig, ax = plt.subplots(figsize=(5, 3), constrained_layout=True)
+        for j, t in enumerate((0, 5, 10, 15)):
+            draw.text((90+j*SIZE, 4), f'frame {t}', fill='black')
+        for row, (key, clip) in enumerate(clips.items()):
+            label = 'blur' if key == 'blur' else f'alpha={ALPHAS[key]:g}'
+            draw.text((4, 24+row*SIZE+60), label, fill='black')
+            for j, t in enumerate((0, 5, 10, 15)):
+                canvas.paste(Image.fromarray(clip[t]), (90+j*SIZE, 24+row*SIZE))
+            if key in ALPHAS:
+                ax.plot(T, trajectory(state, ALPHAS[key])[1], '.-', label=label)
+        canvas.save(folder / f'clip{i}.png')
+        ax.set(xlabel='Normalized time', ylabel='Height (upward positive)')
+        ax.legend(fontsize=8)
+        fig.savefig(folder / f'height{i}.png')
+        plt.close(fig)
+        frames = [Image.fromarray(frame) for frame in np.concatenate([clips[k] for k in ALPHAS], axis=2)]
+        frames[0].save(folder / f'clip{i}.gif', save_all=True, append_images=frames[1:], duration=100, loop=0)
+
+
+def manifest(dataset, seed, key, states, batch, device):
+    inputs = [repo_path(BALL)]
+    if dataset in INDEX:
+        inputs.append(repo_path(UCF))
+    return dict(provenance(), seed=seed, dataset=dataset, condition=key,
+                inputs=inputs, frames=len(T), clips=len(states), resolution=SIZE,
+                background=dict(clip=INDEX.get(dataset), frame=0) if dataset in INDEX else 'gray',
+                state_columns=list(BOUNDS), states=states,
+                config=dict(tau=T.tolist(), g=G, alpha=ALPHAS.get(key, 0.),
+                            blur_sigma_px=int(key == 'blur'), ranges=BOUNDS,
+                            rng=[seed, int(key == 'R')], batch_size=batch, device=device))
+
+
+def generate(dataset, seed, key, states, bg, ball, model, batch, device):
+    stem = f'{dataset}_{key}_seed{seed}'
+    data = OUT / 'data' / (stem + '.npy')
+    latent = OUT / 'latent' / ('i3d_' + stem + '.npy')
+    meta = manifest(dataset, seed, key, states, batch, device)
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         temp = Path(tmp)
         video = None
