@@ -1,0 +1,2 @@
+condition,seed,metric,value,reference_input,evaluated_input,input_type
+frozen,0,FVD,796.6620298900141,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_frozen_seed0.npy,latent

@@ -1,0 +1,28 @@
+{
+  "command": "python scripts/run_videomae.py --seed 0 --include-frozen --resume",
+  "git_commit": "8570229fa4d1a7de75c44e9e30469661beab244d",
+  "model": "videomaev2_giant_ssv2",
+  "seed": 0,
+  "inputs": [
+    "result/ucf101_clean/data/clips_seed0.npy",
+    "result/ucf101_clean/data/clips_seed0.json"
+  ],
+  "frames": 16,
+  "resolution": 128,
+  "clips": 2048,
+  "config": {
+    "batch_size": 4,
+    "device": "cuda:0",
+    "dtype": "float32",
+    "input_shape": [
+      2048,
+      16,
+      128,
+      128,
+      3
+    ],
+    "dimension": 1408,
+    "condition": "clean",
+    "checkpoint": "vit_g_hybrid_pt_1200e_ssv2_ft.pth"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "command": "python scripts/run_videomae.py --seed 0 --include-frozen --resume",
+  "git_commit": "8570229fa4d1a7de75c44e9e30469661beab244d",
+  "seed": 0,
+  "model": "videomaev2_giant_ssv2",
+  "config": {
+    "covariance": "1/N"
+  },
+  "inputs": [
+    "result/reproduction/latent/videomae_clean_seed0.npy",
+    "result/reproduction/latent/videomae_frozen_seed0.npy"
+  ],
+  "scores": {
+    "frozen": 796.6620298900141
+  }
+}

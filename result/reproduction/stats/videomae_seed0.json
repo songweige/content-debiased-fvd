@@ -1,0 +1,42 @@
+{
+  "command": "python scripts/run_videomae.py --seed 0 --include-frozen --resume",
+  "git_commit": "8570229fa4d1a7de75c44e9e30469661beab244d",
+  "seed": 0,
+  "model": "videomaev2_giant_ssv2",
+  "config": {
+    "covariance": "1/N"
+  },
+  "inputs": [
+    "result/reproduction/latent/videomae_clean_seed0.npy",
+    "result/reproduction/latent/videomae_S_sev1_seed0.npy",
+    "result/reproduction/latent/videomae_ST_sev1_seed0.npy",
+    "result/reproduction/latent/videomae_S_sev2_seed0.npy",
+    "result/reproduction/latent/videomae_ST_sev2_seed0.npy",
+    "result/reproduction/latent/videomae_S_sev3_seed0.npy",
+    "result/reproduction/latent/videomae_ST_sev3_seed0.npy",
+    "result/reproduction/latent/videomae_S_sev4_seed0.npy",
+    "result/reproduction/latent/videomae_ST_sev4_seed0.npy",
+    "result/reproduction/latent/videomae_S_sev5_seed0.npy",
+    "result/reproduction/latent/videomae_ST_sev5_seed0.npy"
+  ],
+  "scores": {
+    "S_sev1": 73.17973045128318,
+    "ST_sev1": 256.6847577396726,
+    "S_sev2": 151.61389336951135,
+    "ST_sev2": 550.7130627426221,
+    "S_sev3": 284.7372346786675,
+    "ST_sev3": 911.7286122078743,
+    "S_sev4": 428.185312272532,
+    "ST_sev4": 1214.2070039153452,
+    "S_sev5": 501.353828938222,
+    "ST_sev5": 1372.937033434563
+  },
+  "S": 287.8139999420432,
+  "ST": 861.2540940080155,
+  "change_pct": 199.2398195297815,
+  "paper": {
+    "S": 277.1,
+    "ST": 868.31,
+    "change_pct": 213.4
+  }
+}

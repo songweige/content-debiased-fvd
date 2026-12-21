@@ -1,0 +1,11 @@
+condition,seed,metric,value,reference_input,evaluated_input,input_type
+S_sev1,0,FVD,73.17973045128318,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_S_sev1_seed0.npy,latent
+ST_sev1,0,FVD,256.6847577396726,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_ST_sev1_seed0.npy,latent
+S_sev2,0,FVD,151.61389336951135,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_S_sev2_seed0.npy,latent
+ST_sev2,0,FVD,550.7130627426221,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_ST_sev2_seed0.npy,latent
+S_sev3,0,FVD,284.7372346786675,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_S_sev3_seed0.npy,latent
+ST_sev3,0,FVD,911.7286122078743,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_ST_sev3_seed0.npy,latent
+S_sev4,0,FVD,428.185312272532,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_S_sev4_seed0.npy,latent
+ST_sev4,0,FVD,1214.2070039153452,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_ST_sev4_seed0.npy,latent
+S_sev5,0,FVD,501.353828938222,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_S_sev5_seed0.npy,latent
+ST_sev5,0,FVD,1372.937033434563,result/reproduction/latent/videomae_clean_seed0.npy,result/reproduction/latent/videomae_ST_sev5_seed0.npy,latent
