@@ -43,7 +43,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, choices=range(3), help='Single common seed for diagnostics')
     parser.add_argument('--out', type=Path, default=OUT / 'stats')
+    parser.add_argument('--all-alpha4', action='store_true',
+                        help='Include alpha4 for every seed and default to stats/all_seeds')
     args = parser.parse_args()
+    if args.all_alpha4 and args.out == OUT / 'stats':
+        args.out = args.out / 'all_seeds'
     args.out.mkdir(parents=True, exist_ok=True)
     for name in ('extension.csv', 'summary.csv', 'extension.png', 'summary.json'):
         if (args.out / name).exists():
@@ -52,7 +56,7 @@ def main():
     for dataset, count in SEEDS.items():
         scores = {}
         for seed in range(count) if args.seed is None else [args.seed]:
-            for key in conditions(seed):
+            for key in conditions(seed, all_alpha4=args.all_alpha4):
                 path = OUT / 'latent' / f'i3d_{dataset}_{key}_seed{seed}.npy'
                 feats, meta = load_features(path)
                 if (feats.shape != (N, 400) or meta['seed'] != seed or meta['dataset'] != dataset
@@ -67,6 +71,8 @@ def main():
                 elif paired != meta['states']:
                     raise ValueError(f'Unpaired states at {path}')
                 value = fvd(ref, feats)
+                if not np.isfinite(value):
+                    raise ValueError(f'Nonfinite FVD at {path}')
                 scores.setdefault(key, []).append(value)
                 rows.append([f'{dataset}_{key}', seed, 'FVD', value, reference, repo_path(path), 'latent'])
                 if seed == 0 and key in ('alpha0', 'alpha4'):
@@ -86,7 +92,7 @@ def main():
         writer.writerows(summary)
     with (args.out / 'summary.json').open('x') as stream:
         json.dump(dict(provenance(), inputs=inputs, seed=args.seed,
-                       config=dict(seed_counts=SEEDS, ddof=1, alphas=ALPHAS),
+                       config=dict(seed_counts=SEEDS, ddof=1, alphas=ALPHAS, all_alpha4=args.all_alpha4),
                        summary=summary), stream, indent=2, allow_nan=False)
 
 
