@@ -1,0 +1,6 @@
+condition,seed,metric,value,reference_input,evaluated_input,input_type
+A1_public_stats,0,FVD,63.5660441412239,cdfvd/fvd_stats_cache/i3d_ucf101_2048_res128_len16_skip1_seed0.pkl,result/ucf101_clean/latent/i3d_clean_seed0.npy,latent
+A1_public_stats,1,FVD,65.16875359113475,cdfvd/fvd_stats_cache/i3d_ucf101_2048_res128_len16_skip1_seed0.pkl,result/ucf101_clean/latent/i3d_clean_seed1.npy,latent
+A2_same_distribution,0,FVD,73.97853388186091,result/ucf101_clean/latent/i3d_clean_seed0.npy,result/ucf101_clean/latent/i3d_clean_seed1.npy,latent
+A3_detect_S_sev5,0,FVD,2288.9297055961415,result/ucf101_clean/latent/i3d_clean_seed0.npy,result/reproduction/latent/i3d_S_sev5_seed0.npy,latent
+A3_detect_ST_sev5,0,FVD,2480.7512314924734,result/ucf101_clean/latent/i3d_clean_seed0.npy,result/reproduction/latent/i3d_ST_sev5_seed0.npy,latent

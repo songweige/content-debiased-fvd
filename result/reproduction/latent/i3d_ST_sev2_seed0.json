@@ -1,0 +1,32 @@
+{
+  "command": "python -m project.extract_latents --input result/reproduction/data/ST_sev2_seed0.npy --out result/reproduction/latent/i3d_ST_sev2_seed0 --seed 0",
+  "git_commit": "509e75e7add6f12175d8f8b65162ee6d8612f7c9",
+  "model": "i3d_logits_400",
+  "seed": 0,
+  "clips": 2048,
+  "frames": 16,
+  "resolution": 128,
+  "shape": [
+    2048,
+    400
+  ],
+  "dtype": "float32",
+  "inputs": [
+    "result/reproduction/data/ST_sev2_seed0.npy",
+    "result/reproduction/data/ST_sev2_seed0.json"
+  ],
+  "config": {
+    "batch_size": 16,
+    "device": "cuda",
+    "input_shape": [
+      2048,
+      16,
+      128,
+      128,
+      3
+    ],
+    "resolution": 128,
+    "frames": 16,
+    "seed_source": "Copied from input JSON. No random sampling during extraction."
+  }
+}

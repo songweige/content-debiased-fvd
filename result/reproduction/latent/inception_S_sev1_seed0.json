@@ -1,0 +1,30 @@
+{
+  "seed": 0,
+  "inputs": [
+    "result/reproduction/data/S_sev1_seed0.npy",
+    "result/reproduction/data/S_sev1_seed0.json"
+  ],
+  "model": "inception_v3",
+  "mode": "clean",
+  "package": "0.1.35",
+  "shape": [
+    32768,
+    2048
+  ],
+  "dtype": "float32",
+  "input_mtime_ns": [
+    1797827276813584032,
+    1797827277593533679
+  ],
+  "command": "python scripts/run_reproduction.py --seed 0",
+  "git_commit": "509e75e7add6f12175d8f8b65162ee6d8612f7c9",
+  "clips": 2048,
+  "frames": 16,
+  "resolution": 128,
+  "config": {
+    "batch_size": 32,
+    "device": "cuda",
+    "mode": "clean",
+    "frame_order": "clip then frame, all 16"
+  }
+}

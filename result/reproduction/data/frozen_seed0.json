@@ -1,0 +1,26 @@
+{
+  "command": "python project/make_frozen.py --seed 0",
+  "git_commit": "509e75e7add6f12175d8f8b65162ee6d8612f7c9",
+  "config": {
+    "frame_index": 0,
+    "repeats": 16
+  },
+  "inputs": [
+    "result/ucf101_clean/data/clips_seed0.npy",
+    "result/ucf101_clean/data/clips_seed0.json"
+  ],
+  "seed": 0,
+  "model": null,
+  "shape": [
+    2048,
+    16,
+    128,
+    128,
+    3
+  ],
+  "clips": 2048,
+  "frames": 16,
+  "resolution": 128,
+  "layout": "BTHWC",
+  "dtype": "uint8"
+}
