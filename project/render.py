@@ -13,7 +13,7 @@ from scipy.ndimage import gaussian_filter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from project.storage import ROOT, provenance, repo_path
-from project.features import extract_i3d, load_i3d, save_features
+from project.features import extract_i3d, load_features, load_i3d, save_features
 
 OUT = ROOT / 'result/extension'
 BALL = ROOT / 'assets/basketball.png'
@@ -28,8 +28,8 @@ BOUNDS = dict(x0=(.10, .30), vx=(.40, .80), y_init=(.12, .42), vy0=(.55, .95),
 SHAPE = (N, len(T), SIZE, SIZE, 3)
 
 
-def conditions(seed):
-    return ['R', *[k for k in ALPHAS if seed == 0 or k != 'alpha4'], 'blur']
+def conditions(seed, all_alpha4=False):
+    return ['R', *[k for k in ALPHAS if all_alpha4 or seed == 0 or k != 'alpha4'], 'blur']
 
 
 def trajectory(state, alpha, t=T):
@@ -170,6 +170,8 @@ def main():
     parser.add_argument('--seed', type=int, help='Default: all planned seeds, preview uses 0')
     parser.add_argument('--device', default='cuda')
     parser.add_argument('--batch_size', type=int, default=16)
+    parser.add_argument('--complete-alpha4', action='store_true',
+                        help='Add missing nonzero-seed alpha4 latents to an existing run')
     mode = parser.add_mutually_exclusive_group(required=True)
     for action in ('check', 'preview', 'full'):
         mode.add_argument('--' + action, action='store_true')
@@ -180,7 +182,33 @@ def main():
     jobs = [(d, s) for d in datasets for s in
             ([args.seed] if args.seed is not None else [0] if args.preview else range(SEEDS[d]))]
     OUT.mkdir(parents=True, exist_ok=True)
-    required = sum(len(conditions(s)) * (N*400*4 + (int(np.prod(SHAPE)) if s == 0 else 0))
+    if args.complete_alpha4:
+        if args.preview or args.seed == 0:
+            parser.error('--complete-alpha4 requires --check or --full and nonzero seeds')
+        pending = []
+        for d, s in jobs:
+            if not s:
+                continue
+            states = sample(s)
+            for key in ('alpha0', 'alpha4'):
+                path = OUT / 'latent' / f'i3d_{d}_{key}_seed{s}.npy'
+                if key == 'alpha4' and not path.exists() and not path.with_suffix('.json').exists():
+                    pending.append((d, s))
+                    break
+                feats, meta = load_features(path)
+                if (feats.shape != (N, 400) or not np.isfinite(feats).all()
+                        or meta['model'] != 'i3d_logits_400' or meta['condition'] != key
+                        or meta['dataset'] != d or meta['seed'] != s or meta['states'] != states):
+                    raise ValueError(f'Incompatible paired features: {path}')
+        jobs = pending
+        print(f'Pending alpha4 sets: {len(jobs)}', flush=True)
+        if not jobs:
+            return
+
+    def keys(seed):
+        return ['alpha4'] if args.complete_alpha4 else conditions(seed)
+
+    required = sum(len(keys(s)) * (N*400*4 + (int(np.prod(SHAPE)) if s == 0 else 0))
                    for _, s in jobs) if not args.preview else 0
     free = shutil.disk_usage(OUT).free
     print(f'{OUT.resolve()} | arrays {required/2**30:.2f} GiB | free {free/2**30:.2f} GiB', flush=True)
@@ -193,7 +221,7 @@ def main():
             targets = [OUT / 'data/preview' / f'{d}_seed{s}']
         else:
             targets = [OUT / folder / f'{prefix}{d}_{key}_seed{s}.{ext}'
-                       for key in conditions(s) for ext in ('npy', 'json')
+                       for key in keys(s) for ext in ('npy', 'json')
                        for folder, prefix in [('latent', 'i3d_'), ('data', '')] if s == 0 or prefix]
         for path in targets:
             if path.exists():
@@ -208,7 +236,7 @@ def main():
             preview(folder, states, backgrounds[d], ball)
             (folder / 'preview.json').write_text(json.dumps(manifest(d, s, 'preview', states, None, 'cpu')))
             continue
-        for key in conditions(s):
+        for key in keys(s):
             generate(d, s, key, sample(s, True) if key == 'R' else states,
                      backgrounds[d], ball, model, args.batch_size, args.device)
 
