@@ -1,0 +1,32 @@
+{
+  "command": "python -m project.extract_latents --input result/ucf101_clean/data/clips_seed1.npy --out result/ucf101_clean/latent/i3d_clean_seed1 --seed 1",
+  "git_commit": "5cf9215520f71efa1b1633876784d69de16eb4c2",
+  "model": "i3d_logits_400",
+  "seed": 1,
+  "clips": 2048,
+  "frames": 16,
+  "resolution": 128,
+  "shape": [
+    2048,
+    400
+  ],
+  "dtype": "float32",
+  "inputs": [
+    "result/ucf101_clean/data/clips_seed1.npy",
+    "result/ucf101_clean/data/clips_seed1.json"
+  ],
+  "config": {
+    "batch_size": 16,
+    "device": "cuda",
+    "input_shape": [
+      2048,
+      16,
+      128,
+      128,
+      3
+    ],
+    "resolution": 128,
+    "frames": 16,
+    "seed_source": "Copied from input JSON. No random sampling during extraction."
+  }
+}

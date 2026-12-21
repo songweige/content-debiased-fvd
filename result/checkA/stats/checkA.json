@@ -1,0 +1,34 @@
+{
+  "command": "python scripts/run_checkA.py",
+  "git_commit": "08308df270942e4e76387918fe258d513fad9fdd",
+  "config": {
+    "clean0": "result/ucf101_clean/latent/i3d_clean_seed0.npy",
+    "clean1": "result/ucf101_clean/latent/i3d_clean_seed1.npy",
+    "public": "cdfvd/fvd_stats_cache/i3d_ucf101_2048_res128_len16_skip1_seed0.pkl",
+    "s": "result/reproduction/latent/i3d_S_sev5_seed0.npy",
+    "st": "result/reproduction/latent/i3d_ST_sev5_seed0.npy",
+    "out": "result/checkA/stats",
+    "seed": 0,
+    "expected_clips": 2048
+  },
+  "seed": 0,
+  "inputs": [
+    "cdfvd/fvd_stats_cache/i3d_ucf101_2048_res128_len16_skip1_seed0.pkl",
+    "result/ucf101_clean/latent/i3d_clean_seed0.npy",
+    "result/ucf101_clean/latent/i3d_clean_seed0.json",
+    "result/ucf101_clean/latent/i3d_clean_seed1.npy",
+    "result/ucf101_clean/latent/i3d_clean_seed1.json",
+    "result/reproduction/latent/i3d_S_sev5_seed0.npy",
+    "result/reproduction/latent/i3d_S_sev5_seed0.json",
+    "result/reproduction/latent/i3d_ST_sev5_seed0.npy",
+    "result/reproduction/latent/i3d_ST_sev5_seed0.json"
+  ],
+  "skipped": [],
+  "counts": {
+    "public": 2048,
+    "clean0": 2048,
+    "clean1": 2048,
+    "s": 2048,
+    "st": 2048
+  }
+}
