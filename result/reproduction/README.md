@@ -4,12 +4,14 @@ Use the paired clean seed 0 cache from `result/ucf101_clean/data/`.
 Run from the repository root.
 
 ```bash
-pip install imagecorruptions
-python scripts/test_corrupt_ucf.py
+# Install PyTorch first as described in requirements.txt.
+python -m pip install -r requirements.txt
+python -m pip check
+python scripts/test_corrupt_ucf.py && \
 python project/corrupt_ucf.py --preview
 ```
 
-Inspect `data/preview/` before continuing. Each of the first four clips has
+Both commands use the CPU. Inspect `data/preview/` before continuing. Each of the first four clips has
 two PNG grids (clean and severities 1–5 at frames 0, 5, 10, 15) and three
 GIFs (levels 1, 3, 5, left to right clean, S, ST, 100 ms per frame).
 Check for consistent directions within S clips and varying directions in ST.
