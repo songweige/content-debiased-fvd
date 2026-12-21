@@ -9,5 +9,6 @@ av==16.0.1
 imagecorruptions==1.1.2
 # imagecorruptions imports pkg_resources.
 setuptools==80.9.0
-# Add clean-fid after validating the FID environment.
+clean-fid==0.1.35
+matplotlib
 -e .
